@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鍋にぽいっと！具材募集</title>
+<style>
+  :root {
+    --cream: #fff8ee;
+    --cream-dark: #fdeeda;
+    --terracotta: #d97b54;
+    --terracotta-dark: #bf5f3c;
+    --brown: #6b4a35;
+    --brown-light: #9a7a63;
+    --soup: #f7c873;
+    --soup-deep: #eda93e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", "M PLUS Rounded 1c", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--cream);
+    background-image: radial-gradient(circle at 15% 20%, #fdeeda 0, transparent 40%),
+                      radial-gradient(circle at 85% 80%, #fdeeda 0, transparent 40%);
+    color: var(--brown);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 64px;
+  }
+  h1 {
+    font-size: 1.7rem;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.4;
+  }
+  h1 .accent { color: var(--terracotta); }
+  .subtitle {
+    margin-top: 10px;
+    font-size: 0.95rem;
+    color: var(--brown-light);
+    text-align: center;
+    line-height: 1.7;
+  }
+
+  /* ===== 鍋エリア ===== */
+  .pot-stage {
+    position: relative;
+    width: min(92vw, 380px);
+    height: 300px;
+    margin-top: 24px;
+  }
+  /* 湯気 */
+  .steam {
+    position: absolute;
+    left: 50%;
+    bottom: 128px;
+    transform: translateX(-50%);
+    width: 160px;
+    height: 110px;
+    pointer-events: none;
+  }
+  .steam span {
+    position: absolute;
+    bottom: 0;
+    width: 16px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    filter: blur(7px);
+    opacity: 0;
+    animation: steamUp 3.2s ease-in-out infinite;
+  }
+  .steam span:nth-child(1) { left: 28px; animation-delay: 0s; }
+  .steam span:nth-child(2) { left: 72px; animation-delay: 1.1s; height: 56px; }
+  .steam span:nth-child(3) { left: 116px; animation-delay: 2s; }
+  @keyframes steamUp {
+    0%   { transform: translateY(10px) scaleX(1);   opacity: 0; }
+    35%  { opacity: 0.75; }
+    100% { transform: translateY(-52px) scaleX(1.7); opacity: 0; }
+  }
+  /* 土鍋 */
+  .pot {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    width: 280px;
+  }
+  .pot-soup {
+    height: 46px;
+    background: radial-gradient(ellipse at center, var(--soup) 55%, var(--soup-deep) 100%);
+    border-radius: 50%;
+    border: 5px solid #5d4037;
+    position: relative;
+    z-index: 3;
+    overflow: hidden;
+  }
+  .pot-soup::after {
+    content: "";
+    position: absolute;
+    inset: 8px 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .pot-body {
+    height: 92px;
+    background: linear-gradient(#795548, #5d4037 70%, #4e342e);
+    border-radius: 14px 14px 120px 120px / 10px 10px 90px 90px;
+    margin-top: -22px;
+    position: relative;
+    z-index: 2;
+  }
+  .pot-body::before, .pot-body::after {
+    content: "";
+    position: absolute;
+    top: 16px;
+    width: 34px;
+    height: 20px;
+    border: 7px solid #4e342e;
+    border-bottom: none;
+    border-radius: 20px 20px 0 0;
+  }
+  .pot-body::before { left: -24px; transform: rotate(-18deg); }
+  .pot-body::after  { right: -24px; transform: rotate(18deg); }
+  /* スープに浮かぶ具材チップ */
+  .floating {
+    position: absolute;
+    z-index: 4;
+    background: #fffdf8;
+    border: 2px solid var(--terracotta);
+    color: var(--brown);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(107, 74, 53, 0.2);
+    animation: bob 2.6s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-4px) rotate(2deg); }
+  }
+  /* 飛んでいく具材 */
+  .flying {
+    position: absolute;
+    z-index: 10;
+    background: #fffdf8;
+    border: 2.5px solid var(--terracotta);
+    color: var(--brown);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(107, 74, 53, 0.25);
+    pointer-events: none;
+  }
+  /* ぽいっ！ */
+  .poi {
+    position: absolute;
+    left: 50%;
+    bottom: 168px;
+    transform: translateX(-50%) scale(0.4);
+    z-index: 11;
+    font-size: 1.9rem;
+    font-weight: 900;
+    color: var(--terracotta);
+    text-shadow: 2px 2px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .poi.show { animation: poiPop 0.9s ease-out forwards; }
+  @keyframes poiPop {
+    0%   { opacity: 0; transform: translateX(-50%) scale(0.4) rotate(-8deg); }
+    25%  { opacity: 1; transform: translateX(-50%) scale(1.25) rotate(3deg); }
+    55%  { transform: translateX(-50%) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translateX(-50%) scale(1) translateY(-18px); }
+  }
+  /* 水しぶき */
+  .splash {
+    position: absolute;
+    left: 50%;
+    bottom: 118px;
+    z-index: 9;
+    pointer-events: none;
+  }
+  .splash i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--soup-deep);
+    opacity: 0;
+  }
+  .splash.go i { animation: splashUp 0.65s ease-out forwards; }
+  .splash i:nth-child(1) { --dx: -52px; --dy: -46px; }
+  .splash i:nth-child(2) { --dx: -24px; --dy: -64px; animation-delay: 0.04s; }
+  .splash i:nth-child(3) { --dx: 6px;   --dy: -70px; animation-delay: 0.02s; }
+  .splash i:nth-child(4) { --dx: 34px;  --dy: -58px; animation-delay: 0.06s; }
+  .splash i:nth-child(5) { --dx: 58px;  --dy: -40px; animation-delay: 0.03s; }
+  @keyframes splashUp {
+    0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.5); }
+  }
+
+  /* ===== 入力エリア ===== */
+  .form-card {
+    margin-top: 8px;
+    width: min(92vw, 380px);
+    background: #fffdf8;
+    border: 2.5px solid var(--cream-dark);
+    border-radius: 22px;
+    padding: 22px 20px 24px;
+    box-shadow: 0 6px 18px rgba(107, 74, 53, 0.08);
+  }
+  .form-card label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .form-card input {
+    width: 100%;
+    font: inherit;
+    font-size: 1.05rem;
+    padding: 12px 14px;
+    border: 2px solid #ecd9c4;
+    border-radius: 14px;
+    background: var(--cream);
+    color: var(--brown);
+    outline: none;
+  }
+  .form-card input:focus { border-color: var(--terracotta); }
+  .form-card button {
+    width: 100%;
+    margin-top: 14px;
+    font: inherit;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #fff;
+    background: var(--terracotta);
+    border: none;
+    border-radius: 999px;
+    padding: 14px 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--terracotta-dark);
+    transition: transform 0.08s, box-shadow 0.08s, opacity 0.2s;
+  }
+  .form-card button:hover { opacity: 0.92; }
+  .form-card button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--terracotta-dark); }
+  .form-card button:disabled { opacity: 0.55; cursor: wait; transform: none; }
+  .thanks {
+    margin-top: 18px;
+    width: min(92vw, 380px);
+    background: #fff3d6;
+    border: 2px dashed var(--terracotta);
+    border-radius: 18px;
+    padding: 16px 18px;
+    text-align: center;
+    font-size: 0.98rem;
+    line-height: 1.7;
+    display: none;
+  }
+  .thanks.show { display: block; animation: fadeIn 0.5s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .note {
+    margin-top: 20px;
+    font-size: 0.8rem;
+    color: var(--brown-light);
+    text-align: center;
+    line-height: 1.7;
+    width: min(92vw, 380px);
+  }
+</style>
+</head>
+<body>
+
+<h1>鍋に<span class="accent">ぽいっと</span>！<br>入れてみたい具材を教えてね</h1>
+<p class="subtitle">思いついた具材を1つ書いて、鍋へ投げてみてね。<br>みんなの具材で、どんな鍋になるかな？</p>
+
+<div class="pot-stage" id="stage">
+  <div class="steam"><span></span><span></span><span></span></div>
+  <div class="poi" id="poi">ぽいっ！</div>
+  <div class="splash" id="splash"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="pot">
+    <div class="pot-soup" id="soup"></div>
+    <div class="pot-body"></div>
+  </div>
+</div>
+
+<form class="form-card" id="form">
+  <label for="ingredient">入れてみたい具材</label>
+  <input id="ingredient" type="text" maxlength="30" placeholder="例：マシュマロ" autocomplete="off" required>
+  <button type="submit" id="throwBtn">鍋へぽいっと投げる</button>
+</form>
+
+<div class="thanks" id="thanks" role="status"></div>
+
+<p class="note">※ 食材の持ち込み募集ではありません。具材のアイデア募集です。<br>実際に使う具材はお店で用意します。</p>
+
+<script>
+"use strict";
+
+/* =========================================================
+   ★ 設定：ここにGoogleフォームの値を入れる ★
+   ---------------------------------------------------------
+   1. Googleフォームで「具材名」を聞く質問（短文）を1つ作る
+   2. フォームの「事前入力したURLを取得」で、その質問に
+      テスト文字を入れたURLを作ると、URLの中に
+      entry.123456789=テスト文字 の形で ENTRY_ID が分かる
+   3. FORM_RESPONSE_URL には、フォーム送信先URL
+      https://docs.google.com/forms/d/e/（フォームID）/formResponse
+      を入れる
+   ========================================================= */
+const FORM_RESPONSE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdSzHbTvrJAGoHw0Z4IpteNxzid3I0V5nmOIlvy6Q3CYEFLQw/formResponse"; // ← ここにGoogleフォームの値を入れる
+const ENTRY_ID = "entry.991808771"; // ← ここにGoogleフォームの値を入れる（例: entry.123456789）
+
+const form = document.getElementById("form");
+const input = document.getElementById("ingredient");
+const btn = document.getElementById("throwBtn");
+const stage = document.getElementById("stage");
+const soup = document.getElementById("soup");
+const poi = document.getElementById("poi");
+const splash = document.getElementById("splash");
+const thanks = document.getElementById("thanks");
+
+const FLOAT_SLOTS = [
+  { left: "26px",  top: "7px" },
+  { left: "150px", top: "4px" },
+  { left: "88px",  top: "14px" },
+  { left: "196px", top: "12px" },
+  { left: "52px",  top: "18px" }
+];
+let floatCount = 0;
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = input.value.trim();
+  if (!name) return;
+
+  btn.disabled = true;
+  thanks.classList.remove("show");
+
+  // --- 具材を鍋へ放物線で投げる ---
+  const chip = document.createElement("div");
+  chip.className = "flying";
+  chip.textContent = name;
+  stage.appendChild(chip);
+
+  const stageW = stage.clientWidth;
+  const startX = stageW / 2 - chip.offsetWidth / 2;
+  const startY = -56;               // 画面の上から
+  const endY = 148;                 // 鍋のスープ面あたり
+  const anim = chip.animate(
+    [
+      { transform: `translate(${startX}px, ${startY}px) rotate(-14deg)`, offset: 0 },
+      { transform: `translate(${startX - 46}px, ${endY - 128}px) rotate(8deg)`, offset: 0.5 },
+      { transform: `translate(${startX}px, ${endY}px) rotate(0deg) scale(0.9)`, offset: 1 }
+    ],
+    { duration: 720, easing: "cubic-bezier(.3,.6,.6,1)", fill: "forwards" }
+  );
+
+  await anim.finished.catch(() => {});
+  chip.remove();
+
+  // --- ぽいっ！＆水しぶき＆スープに浮かぶ ---
+  poi.classList.remove("show");
+  void poi.offsetWidth;
+  poi.classList.add("show");
+  splash.classList.remove("go");
+  void splash.offsetWidth;
+  splash.classList.add("go");
+
+  const slot = FLOAT_SLOTS[floatCount % FLOAT_SLOTS.length];
+  floatCount++;
+  const floater = document.createElement("span");
+  floater.className = "floating";
+  floater.textContent = name;
+  floater.style.left = slot.left;
+  floater.style.top = slot.top;
+  soup.appendChild(floater);
+  // 浮かぶチップが増えすぎたら古いものから消す
+  while (soup.querySelectorAll(".floating").length > FLOAT_SLOTS.length) {
+    soup.querySelector(".floating").remove();
+  }
+
+  // --- Googleフォームへ送信（no-cors: 結果は受け取らず送るだけ） ---
+  try {
+    const body = new URLSearchParams();
+    body.append(ENTRY_ID, name);
+    await fetch(FORM_RESPONSE_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString()
+    });
+  } catch (err) {
+    // no-cors送信では失敗検知ができないため、ここでは演出を止めない
+    console.warn("送信でエラーが発生しました:", err);
+  }
+
+  // --- お礼メッセージ ---
+  thanks.textContent = `「${name}」が鍋に入ったよ！ありがとう♪`;
+  thanks.classList.add("show");
+
+  input.value = "";
+  btn.disabled = false;
+  input.focus();
+});
+</script>
+</body>
+</html>
